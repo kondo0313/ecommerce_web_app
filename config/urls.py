@@ -19,6 +19,8 @@ from django.urls import path, include
 from app.views import (
     index,
     admin_register,
+    admin_login,
+    admin_page,
     user_register,
     user_register_commit,
     user_login,
@@ -41,6 +43,8 @@ urlpatterns = [
     path('item/<int:item_id>/', item_detail, name='item_detail'),
     path('cart/', cart, name='cart'),
     path('accounts/AdminRegister/', admin_register, name='admin_register'),
+    path('accounts/AdminLogin/', admin_login, name='admin_login'),
+    path('accounts/AdminPage/', admin_page, name='admin_page'),
     path('accounts/UserRegister/', user_register, name='user_register'),
     path('accounts/RegisterUserCommit/', user_register_commit, name='user_register_commit'),
     path('accounts/UserLogin/', user_login, name='user_login'),
