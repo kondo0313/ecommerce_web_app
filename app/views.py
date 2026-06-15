@@ -30,6 +30,28 @@ def admin_register(request):
         form = UserCreationForm()
     return render(request, "app/accounts/admin_register.html", {"form": form})
 
+def admin_login(request):
+    if request.method == "POST":
+        user_id = request.POST.get("user_id")
+        password = request.POST.get("password")
+
+        user = AccountUser.objects.filter(user_id=user_id).first()
+
+        if user and user.password == password:
+            request.session["user_id"] = user.user_id
+            request.session["is_admin"] = True 
+
+            return redirect("admin_page")
+
+    return render(request, "app/accounts/admin_login.html")
+
+def admin_page(request):
+    if not request.session.get("is_admin"):
+        return redirect("index")
+
+    return render(request, "app/accounts/admin_page.html")
+
+
 def user_register(request):
     if request.method == "POST":
         form = UserSignupForm(request.POST)
@@ -105,7 +127,8 @@ def user_update(request):
     user = AccountUser.objects.filter(user_id=user_id).first()
 
     if request.method == "POST":
-        form = UserSignupForm(request.POST)
+        form = UserSignupForm(request.POST, initial={"user_id": user.user_id})
+        form.fields["user_id"].disabled = True
         if form.is_valid():
             return render(
                 request,
@@ -116,10 +139,11 @@ def user_update(request):
         form = UserSignupForm(initial={
             "user_id": user.user_id,
             "password": user.password,
-            "password": user.password,  # confirm用
+            "password_confirm": user.password,
             "name": user.name,
             "address": user.address,
         })
+        form.fields["user_id"].disabled = True
 
     return render(request, "app/accounts/user_update.html", {
         "form": form
@@ -147,6 +171,9 @@ def user_update_commit(request):
 
 def withdraw_confirm(request):
     user_id = request.session.get("user_id")
+
+    if not user_id:
+        return redirect("user_login")
 
     user = AccountUser.objects.filter(user_id=user_id).first()
 

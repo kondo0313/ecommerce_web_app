@@ -1,0 +1,26 @@
+<html>
+<body>
+    <h1>管理者ログイン</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <p>
+            ユーザーID：
+            <input type="text" name="user_id">
+        </p>
+
+        <p>
+            パスワード：
+            <input type="password" name="password">
+        </p>
+
+        <input type="submit" value="ログイン">
+    </form>
+
+    <br>
+    <a href="{% url 'index' %}">商品検索へ</a>
+    <br>
+    <a href="/accounts/AdminPage/">管理者ページ（任意機能）</a>
+</body>
+</html>
