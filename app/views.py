@@ -2,12 +2,13 @@ from django.shortcuts import render
 from django.contrib.auth.forms import UserCreationForm
 from .forms import UserSignupForm
 from django.shortcuts import render, redirect
-from .models import AccountUser
+from .models import ShoppingItemsincart, AccountUser
 from django.contrib.auth.hashers import check_password
 from .forms import UserLoginForm
 from .forms import UserSignupForm
 from .models import ShoppingItem
-
+from django.shortcuts import get_object_or_404
+from django.http import HttpResponse
 
 
 def index(request):
@@ -198,3 +199,48 @@ def user_logout(request):
     return redirect("user_login")
     
 
+def item_detail(request, item_id):
+    item = get_object_or_404(ShoppingItem, item_id=item_id)
+
+    return render(request, "shop/item_detail.html", {
+        "item": item
+    })
+
+def cart(request):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return redirect("user_login")
+
+    user = AccountUser.objects.get(user_id=user_id)
+
+    if request.method == "POST":
+        amount = int(request.POST.get("amount"))
+        item_id = request.POST.get("item_id")
+
+        item = ShoppingItem.objects.get(item_id=item_id)
+
+        if amount > item.stock:
+            return HttpResponse("在庫を超えています")
+
+        ShoppingItemsincart.objects.create(
+            amount=amount,
+            item=item,
+            user=user
+        )
+
+        return redirect("cart")
+
+    cart_items = ShoppingItemsincart.objects.filter(user=user)
+
+    for c in cart_items:
+        c.subtotal = c.item.price * c.amount
+
+    total = 0
+    for c in cart_items:
+        total += c.subtotal
+
+    return render(request, "shop/cart.html", {
+        "cart_items": cart_items,
+        "total": total,
+    })

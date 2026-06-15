@@ -29,6 +29,8 @@ from app.views import (
     withdraw_confirm,
     withdraw_commit,
     serch_result,
+    item_detail,
+    cart
 )
 
 
@@ -36,6 +38,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', index, name='index'),
     path('SerchResult/', serch_result, name='serch_result'),
+    path('item/<int:item_id>/', item_detail, name='item_detail'),
+    path('cart/', cart, name='cart'),
     path('accounts/AdminRegister/', admin_register, name='admin_register'),
     path('accounts/UserRegister/', user_register, name='user_register'),
     path('accounts/RegisterUserCommit/', user_register_commit, name='user_register_commit'),
