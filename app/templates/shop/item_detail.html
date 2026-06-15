@@ -1,0 +1,38 @@
+<html>
+<h1>{{ item.name }}</h1>
+
+<table border="1">
+    <tr>
+        <th>商品名</th>
+        <th>商品の色</th>
+        <th>メーカー名</th>
+        <th>価格</th>
+        <th>在庫数</th>
+    </tr>
+
+
+    <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.color }}</td>
+        <td>{{ item.manufacturer }}</td>
+        <td>{{ item.price }}円</td>
+        <td>{{ item.stock }}個</td>
+    </tr>
+ 
+</table>
+
+<form method="POST" action="{% url 'cart' %}">
+    {% csrf_token %}
+
+    数量：
+    <input type="number" name="amount" value="1" min="1" max="{{item.stock}}">
+
+    <input type="hidden" name="item_id" value="{{ item.item_id }}">
+
+    <br>
+    <input type="submit" value="ショッピングカートに入れる">
+</form>
+
+<br>
+<a href="{% url 'index' %}">商品検索へ</a>
+</html>
