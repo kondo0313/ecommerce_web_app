@@ -206,6 +206,7 @@ def withdraw_commit(request):
 
     if request.method == "POST" and user:
         user.delete()                  
+        request.session.flush()
 
     return render(request, "app/accounts/withdraw_commit.html", {"name": user.name})
 
@@ -255,21 +256,43 @@ def cart(request):
     user = AccountUser.objects.get(user_id=user_id)
 
     if request.method == "POST":
-        amount = int(request.POST.get("amount"))
-        item_id = request.POST.get("item_id")
+        action = request.POST.get("action")
 
-        item = ShoppingItem.objects.get(item_id=item_id)
+        if action:
+            cart_id = request.POST.get("cart_id")
+            cart_item = ShoppingItemsincart.objects.get(id=cart_id)
 
-        if amount > item.stock:
-            return HttpResponse("在庫を超えています")
+            if action == "increase":
+                if cart_item.amount < cart_item.item.stock:
+                    cart_item.amount += 1
 
-        ShoppingItemsincart.objects.create(
-            amount=amount,
-            item=item,
-            user=user
-        )
+            elif action == "decrease":
+                cart_item.amount -= 1
 
-        return redirect("cart")
+            if cart_item.amount <= 0:
+                cart_item.delete()
+            else:
+                cart_item.save()
+
+            return redirect("cart")
+
+        else:
+            amount = int(request.POST.get("amount"))
+            item_id = request.POST.get("item_id")
+
+            item = ShoppingItem.objects.get(item_id=item_id)
+
+            if amount > item.stock:
+                return HttpResponse("在庫を超えています")
+
+            ShoppingItemsincart.objects.create(
+                amount=amount,
+                item=item,
+                user=user
+            )
+
+            return redirect("cart")
+
 
     cart_items = ShoppingItemsincart.objects.filter(user=user)
 
