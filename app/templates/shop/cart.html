@@ -19,7 +19,28 @@
                 <td>{{ c.item.color }}</td>
                 <td>{{ c.item.manufacturer }}</td>
                 <td>{{ c.item.price }}円</td>
-                <td>{{ c.amount }}個</td>
+                <td>
+                    <form method="POST" action="{% url 'cart' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="cart_id" value="{{ c.id }}">
+                        <input type="hidden" name="action" value="decrease">
+                        <button type="submit">-</button>
+                    </form>
+                
+                    {{ c.amount }}個
+                
+                    <form method="POST" action="{% url 'cart' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="cart_id" value="{{ c.id }}">
+                        <input type="hidden" name="action" value="increase">
+                        <button type="submit"
+                            {% if c.amount >= c.item.stock %}
+                                disabled
+                            {% endif %}
+                        >+</button>
+                    </form>
+                </td>
+
                 <td>{{ c.subtotal }}円</td>
             </tr>
             {% endfor %}
