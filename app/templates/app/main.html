@@ -21,22 +21,25 @@
 </form>
 
 <br>
-
+<a href="cart/">ショッピングカートを見る</a>
+<br><br>
+<a href="">購入履歴（任意機能：まだ未実装）</a>
+<br><br>
 {% if request.session.user_id %}
     ようこそ、{{user.name}}さん
-    <br>
-    <a href="/accounts/UserInfo">ユーザー情報</a>
-    <br>
+    <br><br>
+    <a href="/accounts/UserInfo">会員情報</a>
+    <br><br>
+    <a href="/accounts/UserUpdate">会員情報変更</a>
+    <br><br>
     <a href="/accounts/UserLogout">ログアウト</a>
 {% else %}
     <a href="/accounts/UserLogin">ログイン</a>
 {% endif %}
 
-<br>
-<a href="">ショッピングカートを見る</a>
-<br>
-<a href="">購入履歴（任意機能：まだ未実装）</a>
-<br>
+<br><br>
 <a href="/accounts/AdminLogin/">管理者ページ（任意機能）</a>
+<br><br>
+<a href="{% url 'admin_logout' %}">管理者ログアウト（任意機能）</a>
 
 </html>

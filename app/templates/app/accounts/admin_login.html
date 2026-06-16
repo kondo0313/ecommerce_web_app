@@ -21,6 +21,10 @@
     <br>
     <a href="{% url 'index' %}">商品検索へ</a>
     <br>
-    <a href="/accounts/AdminPage/">管理者ページ（任意機能）</a>
+    {% if request.user.is_authenticated and request.user.is_staff %}
+        <a href="{% url 'admin_page' %}">管理者ページ</a>
+    {% endif %}
+    <br>
+    <a href="/accounts/AdminRegister/">管理者登録</a>
 </body>
 </html>
