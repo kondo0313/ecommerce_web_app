@@ -9,7 +9,9 @@ from .forms import UserSignupForm
 from .models import ShoppingItem
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
-
+from django.contrib.auth import authenticate, login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout
 
 def index(request):
     user_id = request.session.get("user_id")
@@ -23,11 +25,18 @@ def index(request):
 def admin_register(request):
     if request.method == "POST":
         form = UserCreationForm(request.POST)
+        print(":D", form)
         if form.is_valid():
-            form.save()
-            return redirect("index")
+            user = form.save()
+            user.is_staff = True
+            user.save()
+            print("save:", user)
+
+            return redirect("admin_login")
     else:
+        print(form.errors)
         form = UserCreationForm()
+
     return render(request, "app/accounts/admin_register.html", {"form": form})
 
 def admin_login(request):
@@ -35,22 +44,26 @@ def admin_login(request):
         user_id = request.POST.get("user_id")
         password = request.POST.get("password")
 
-        user = AccountUser.objects.filter(user_id=user_id).first()
+        user = authenticate(request, username=user_id, password=password)
+        print(user)
 
-        if user and user.password == password:
-            request.session["user_id"] = user.user_id
-            request.session["is_admin"] = True 
-
-            return redirect("admin_page")
+        if user is not None:            
+            if user.is_staff:
+                login(request, user)
+                return redirect("admin_page")
 
     return render(request, "app/accounts/admin_login.html")
 
+@login_required
 def admin_page(request):
-    if not request.session.get("is_admin"):
+    if not request.user.is_staff:
         return redirect("index")
 
     return render(request, "app/accounts/admin_page.html")
 
+def admin_logout(request):
+    logout(request)
+    return redirect("admin_login")
 
 def user_register(request):
     if request.method == "POST":
